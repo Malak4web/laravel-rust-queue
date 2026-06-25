@@ -17,7 +17,7 @@ return [
     'queue' => env('RUST_QUEUE_NAME', 'default'),
 
     // Path to the directory containing pre-compiled binaries
-    'bin_path' => env('RUST_QUEUE_BIN_PATH', base_path('vendor/malak/laravel-rust-queue/bin')),
+    'bin_path' => env('RUST_QUEUE_BIN_PATH', base_path('vendor/malak4web/laravel-rust-queue/bin')),
 
     // PHP binary used to run the artisan command
     'php_path' => env('RUST_QUEUE_PHP_PATH', PHP_BINARY),
