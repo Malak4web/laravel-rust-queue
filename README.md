@@ -42,28 +42,80 @@ This creates `config/rust-queue.php` in your application.
 
 ## 🚀 Running the Worker
 
-To start the Rust worker daemon:
+The queue worker daemon **must run persistently in the background** to process incoming jobs. It is not a one-time installation or setup script.
+
+For local testing, you can start it by running:
 
 ```bash
 php artisan rust-worker:start
 ```
 
-This Artisan command will automatically detect your operating system and CPU architecture, find the correct pre-compiled binary inside the package's `bin/` directory, and launch it.
+This Artisan command will automatically:
+1. Detect your operating system and CPU architecture.
+2. Find the correct pre-compiled binary (e.g. `rust-worker-linux-x64`, `rust-worker-linux-arm64`, `rust-worker-macos`, or `rust-worker-windows.exe`) inside the package's `bin/` directory.
+3. Apply execute permissions (`chmod +x`) automatically on Unix-like systems.
+4. Launch the persistent background listener in the foreground.
 
-### Production Setup (Supervisor)
-In production, run the pre-compiled binary directly or supervise the Artisan command. Here is an example Supervisor configuration:
+---
+
+## 🖥️ Production Deployment
+
+In a production environment, you should use a process manager (such as **Supervisor** or **systemd**) to keep the worker running 24/7, restart it if it crashes, and launch it automatically upon server reboots.
+
+### Option A: Supervisor Setup (Recommended)
+
+Create a configuration file (e.g., `/etc/supervisor/conf.d/laravel-rust-worker.conf`):
 
 ```ini
 [program:laravel-rust-worker]
 process_name=%(program_name)s_%(process_num)02d
-command=php /home/forge/app.com/artisan rust-worker:start
+command=php /var/www/html/artisan rust-worker:start
 autostart=true
 autorestart=true
-user=forge
+user=www-data
 numprocs=1
 redirect_stderr=true
-stdout_logfile=/home/forge/app.com/storage/logs/rust-worker.log
+stdout_logfile=/var/www/html/storage/logs/rust-worker.log
 stopwaitsecs=3600
+stopasgroup=true
+killasgroup=true
+```
+*(Be sure to replace `/var/www/html` with the absolute path to your Laravel installation and `www-data` with your system's web user).*
+
+After creating the file, reload and start it:
+```bash
+sudo supervisorctl reread
+sudo supervisorctl update
+sudo supervisorctl start laravel-rust-worker:*
+```
+
+### Option B: systemd Service Setup
+
+If you prefer using `systemd` instead of Supervisor, create a service file at `/etc/systemd/system/laravel-rust-worker.service`:
+
+```ini
+[Unit]
+Description=Laravel Rust Queue Worker Daemon
+After=network.target mysql.service redis-server.service
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/html
+ExecStart=/usr/bin/php /var/www/html/artisan rust-worker:start
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+```
+*(Update `/var/www/html` to your application path and `/usr/bin/php` to the path of your PHP CLI binary).*
+
+Enable and start the service:
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable laravel-rust-worker.service
+sudo systemctl start laravel-rust-worker.service
 ```
 
 ---
