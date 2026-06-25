@@ -26,7 +26,7 @@ Instead of running standard PHP queue workers that stay booted in memory waiting
 You can install this package in any Laravel project. Add the git repository to your `composer.json` or require it directly once published:
 
 ```bash
-composer require malak/laravel-rust-queue
+composer require malak4web/laravel-rust-queue
 ```
 
 *(For private git repositories, add the VCS repository to your `composer.json` first).*

@@ -1,5 +1,5 @@
 {
-    "name": "malak/laravel-rust-queue",
+    "name": "malak4web/laravel-rust-queue",
     "description": "A high-performance, low-memory Laravel queue worker runner powered by a Rust daemon.",
     "type": "library",
     "license": "MIT",
